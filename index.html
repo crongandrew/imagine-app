@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Imagine">
+<meta name="theme-color" content="#0A0A12">
+<title>Imagine</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --gold:#C9A84C;--gold-dim:rgba(201,168,76,.15);
+  --bg:#0A0A12;--card:#13131F;--card2:#1A1A2A;
+  --text:#F0ECE8;--muted:rgba(240,236,232,.42);--border:rgba(255,255,255,.08);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px)
+}
+html,body{height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,'PingFang TC',system-ui,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100dvh;max-width:430px;margin:0 auto}
+.safe-top{height:calc(var(--safe-t) + 44px);background:var(--bg);flex-shrink:0}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:16px}
+.tab-bar{display:flex;background:rgba(10,10,18,.94);backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);border-top:.5px solid var(--border);
+  padding-bottom:calc(var(--safe-b) + 2px);flex-shrink:0}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:10px 0 6px;border:none;background:transparent;color:var(--muted);
+  font-size:10px;cursor:pointer;transition:color .2s}
+.tab-btn.active{color:var(--gold)}
+.tab-icon{font-size:20px;line-height:1}
+.page{display:none}.page.active{display:block}
+.ph{padding:14px 18px 10px;position:sticky;top:0;background:var(--bg);z-index:10}
+.pt{font-size:28px;font-weight:700;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+.ps{font-size:11px;color:var(--muted);margin-top:2px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block;flex-shrink:0}
+.card{background:var(--card);border-radius:16px;border:1px solid var(--border);padding:14px;margin:0 16px 14px}
+textarea{width:100%;background:transparent;border:none;outline:none;color:var(--text);
+  font-size:15px;line-height:1.65;resize:none;min-height:110px;font-family:inherit;caret-color:var(--gold)}
+textarea::placeholder{color:rgba(240,236,232,.28)}
+.cf{display:flex;justify-content:space-between;align-items:center;
+  padding-top:8px;border-top:.5px solid var(--border);margin-top:6px}
+.cc{font-size:11px;color:var(--muted)}
+.bge{background:var(--gold-dim);border:1px solid rgba(201,168,76,.35);color:var(--gold);
+  border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;
+  display:flex;align-items:center;gap:5px;transition:opacity .2s;white-space:nowrap;
+  font-family:inherit}
+.bge:disabled{opacity:.4;cursor:not-allowed}
+.sl{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;
+  font-weight:500;margin:0 18px 8px}
+.cs{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 4px;scrollbar-width:none}
+.cs::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;background:var(--card2);border:1px solid var(--border);color:var(--text);
+  border-radius:20px;padding:8px 16px;font-size:13px;cursor:pointer;white-space:nowrap;
+  transition:all .18s;font-family:inherit}
+.chip.active{background:var(--gold);border-color:var(--gold);color:#0A0A12;font-weight:700}
+.rr{display:flex;gap:8px;margin:0 16px 14px}
+.rb{flex:1;background:transparent;border:1px solid var(--border);color:var(--muted);
+  border-radius:10px;padding:10px 4px;font-size:13px;cursor:pointer;transition:all .18s;font-family:inherit}
+.rb.active{background:rgba(201,168,76,.12);border-color:rgba(201,168,76,.5);color:var(--gold);font-weight:700}
+.bg{width:calc(100% - 32px);margin:0 16px 14px;background:var(--gold);border:none;border-radius:14px;
+  padding:17px;font-size:16px;font-weight:700;color:#0A0A12;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;font-family:inherit}
+.bg.loading{background:rgba(201,168,76,.18);color:var(--gold);cursor:not-allowed}
+.lp{margin:0 16px 14px;border-radius:16px;background:var(--card);border:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:260px}
+.sp{width:32px;height:32px;border:2px solid rgba(201,168,76,.2);border-top-color:var(--gold);
+  border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ri img{width:100%;border-radius:16px;display:block}
+.ri{margin:0 16px 14px}
+.rm{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.rif{font-size:12px;color:var(--muted)}
+.bs{background:var(--gold-dim);border:1px solid rgba(201,168,76,.4);color:var(--gold);
+  border-radius:20px;padding:7px 16px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit}
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+.gi{aspect-ratio:1;border-radius:12px;overflow:hidden;cursor:pointer;background:var(--card)}
+.gi img{width:100%;height:100%;object-fit:cover;display:block}
+.es{text-align:center;padding:80px 24px;color:var(--muted)}
+.sg{margin:0 16px 20px}
+.stl{font-size:12px;color:var(--muted);margin-bottom:6px}
+.si{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:12px 14px;color:var(--text);font-size:13px;font-family:'Menlo',monospace;
+  outline:none;-webkit-text-security:disc}
+.si.show{-webkit-text-security:none}
+.si:focus{border-color:rgba(201,168,76,.4)}
+.sn{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.65}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;
+  background:var(--card);border-bottom:.5px solid var(--border);font-size:14px}
+.srow:first-child{border-radius:12px 12px 0 0}.srow:last-child{border-radius:0 0 12px 12px;border-bottom:none}
+.sv{color:var(--muted);font-size:13px}
+.toast{position:fixed;bottom:calc(var(--safe-b) + 88px);left:50%;
+  transform:translateX(-50%) translateY(16px);
+  background:rgba(26,26,36,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1px solid rgba(201,168,76,.3);color:var(--text);padding:10px 20px;
+  border-radius:20px;font-size:13px;opacity:0;transition:all .3s;
+  pointer-events:none;white-space:nowrap;z-index:200}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.banner{margin:0 16px 14px;background:rgba(201,168,76,.08);border:1px solid rgba(201,168,76,.22);
+  border-radius:12px;padding:12px 14px;font-size:12px;color:rgba(240,236,232,.72);line-height:1.65}
+.eye-btn{background:transparent;border:none;color:var(--muted);cursor:pointer;padding:4px;
+  font-size:15px;flex-shrink:0}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="safe-top"></div>
+  <div class="content">
+
+    <!-- GENERATE -->
+    <div id="p-gen" class="page active">
+      <div class="ph">
+        <div class="pt"><span class="dot"></span>Imagine</div>
+        <div class="ps">AI 圖片生成器</div>
+      </div>
+
+      <div id="install-banner" class="banner" style="display:none">
+        📲 點 Safari 底部「<b>分享</b>」→「<b>加入主畫面</b>」，即可安裝成桌面 App。
+      </div>
+
+      <div class="card">
+        <textarea id="prompt" placeholder="描述你想生成的圖片...&#10;（例如：一隻在星空下的白色狐狸）"></textarea>
+        <div class="cf">
+          <span class="cc" id="cc">0 字元</span>
+          <button class="bge" id="btn-enh" onclick="enhance()">
+            <span>✦</span><span id="enh-txt">AI 優化</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sl">風格</div>
+      <div class="cs" id="style-chips"></div>
+
+      <div class="sl" style="margin-top:12px">比例</div>
+      <div class="rr" id="ratio-btns"></div>
+
+      <button class="bg" id="btn-gen" onclick="generate()">
+        <span id="gen-icon">⬥</span><span id="gen-txt">生成圖片</span>
+      </button>
+
+      <div class="lp" id="lp" style="display:none">
+        <div class="sp"></div>
+        <div style="font-size:14px;color:var(--muted)">AI 正在繪製中，請稍候...</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:-6px">約需 15–40 秒</div>
+      </div>
+
+      <div id="ra" style="display:none">
+        <div class="ri">
+          <img id="rimg" src="" alt="generated">
+          <div class="rm">
+            <div class="rif" id="rinfo"></div>
+            <button class="bs" onclick="saveImg()">↓ 儲存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY -->
+    <div id="p-gal" class="page">
+      <div class="ph">
+        <div class="pt"><span class="dot"></span>圖庫</div>
+        <div class="ps" id="gal-sub">0 張圖片</div>
+      </div>
+      <div id="gal-content"></div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div id="p-set" class="page">
+      <div class="ph">
+        <div class="pt"><span class="dot"></span>設定</div>
+      </div>
+
+      <div class="sg">
+        <div class="stl">Anthropic API Key（AI 優化功能用，選填）</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <input type="password" class="si" id="key-inp"
+            placeholder="sk-ant-api03-..." oninput="saveKey(this.value)">
+          <button class="eye-btn" id="eye-btn" onclick="toggleKey()">👁</button>
+        </div>
+        <div class="sn">用於「✦ AI 優化」功能。前往 <span style="color:var(--gold)">console.anthropic.com</span> 取得 Key。<br>
+          圖片生成完全<b>免費</b>（Pollinations.ai），不需要 API Key。</div>
+      </div>
+
+      <div class="sg">
+        <div class="stl">關於</div>
+        <div style="border:1px solid var(--border);border-radius:12px;overflow:hidden">
+          <div class="srow"><span>圖片生成引擎</span><span class="sv">Pollinations.ai（免費）</span></div>
+          <div class="srow"><span>AI 優化引擎</span><span class="sv">Claude Haiku</span></div>
+          <div class="srow"><span>已儲存圖片</span><span class="sv" id="icount">0 張</span></div>
+        </div>
+      </div>
+
+      <div class="sg">
+        <button onclick="clearHist()"
+          style="width:100%;padding:13px;background:rgba(226,75,74,.12);
+          border:1px solid rgba(226,75,74,.3);color:#E24B4A;border-radius:12px;
+          font-size:14px;cursor:pointer;font-family:inherit">
+          🗑 清除所有歷史紀錄
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" id="t-gen" onclick="tab('gen')">
+      <span class="tab-icon">✦</span><span>生成</span>
+    </button>
+    <button class="tab-btn" id="t-gal" onclick="tab('gal')">
+      <span class="tab-icon">▦</span><span>圖庫</span>
+    </button>
+    <button class="tab-btn" id="t-set" onclick="tab('set')">
+      <span class="tab-icon">⚙</span><span>設定</span>
+    </button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const STYLES=[
+  {id:'photo',     label:'寫實攝影',tag:'photorealistic, RAW photo, 8k ultra detailed, dramatic cinematic lighting, professional photography'},
+  {id:'anime',     label:'動漫插畫',tag:'anime illustration, cel-shaded, vibrant colors, studio ghibli inspired, masterpiece quality'},
+  {id:'oil',       label:'油畫',    tag:'oil painting, impressionist style, rich impasto texture, museum quality fine art'},
+  {id:'watercolor',label:'水彩',    tag:'watercolor painting, soft translucent washes, paper texture, delicate artistic'},
+  {id:'3d',        label:'3D 渲染', tag:'3D render, octane render, subsurface scattering, cinematic lighting, hyperrealistic'},
+  {id:'concept',   label:'概念藝術',tag:'concept art, digital painting, artstation trending, epic fantasy, highly detailed'},
+];
+const RATIOS=[
+  {id:'1:1', w:768,h:768},{id:'3:4',w:768,h:1024},
+  {id:'4:3',w:1024,h:768},{id:'16:9',w:1024,h:576},
+];
+
+let S={styleId:'photo',ratioId:'1:1',phase:'idle',curUrl:null};
+let hist=[];let apiKey='';
+
+try{hist=JSON.parse(localStorage.getItem('im_hist')||'[]');}catch{}
+try{apiKey=localStorage.getItem('im_key')||'';}catch{}
+
+window.addEventListener('DOMContentLoaded',()=>{
+  buildChips();buildRatio();
+  document.getElementById('prompt').addEventListener('input',e=>{
+    document.getElementById('cc').textContent=e.target.value.length+' 字元';
+  });
+  document.getElementById('key-inp').value=apiKey;
+  updateCount();
+  if(!window.navigator.standalone){
+    document.getElementById('install-banner').style.display='block';
+  }
+});
+
+function buildChips(){
+  document.getElementById('style-chips').innerHTML=STYLES.map(s=>
+    `<button class="chip ${s.id===S.styleId?'active':''}" onclick="selStyle('${s.id}')">${s.label}</button>`
+  ).join('');
+}
+function buildRatio(){
+  document.getElementById('ratio-btns').innerHTML=RATIOS.map(r=>
+    `<button class="rb ${r.id===S.ratioId?'active':''}" onclick="selRatio('${r.id}')">${r.id}</button>`
+  ).join('');
+}
+function selStyle(id){S.styleId=id;buildChips();}
+function selRatio(id){S.ratioId=id;buildRatio();}
+
+function tab(t){
+  ['gen','gal','set'].forEach(x=>{
+    document.getElementById('p-'+x).classList.toggle('active',x===t);
+    document.getElementById('t-'+x).classList.toggle('active',x===t);
+  });
+  if(t==='gal')renderGal();
+}
+
+async function enhance(){
+  const p=document.getElementById('prompt').value.trim();
+  if(!p)return;
+  if(!apiKey){toast('請先在設定頁面輸入 API Key');return;}
+  if(S.phase!=='idle')return;
+  const sty=STYLES.find(s=>s.id===S.styleId);
+  setPhase('enhancing');
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({
+        model:'claude-haiku-4-5-20251001',max_tokens:250,
+        messages:[{role:'user',content:`Enhance this AI image generation prompt to be vivid and detailed. Style: ${sty.tag}. Return ONLY the enhanced English prompt (max 100 words).\n\nOriginal: "${p}"`}]
+      })
+    });
+    const d=await r.json();
+    const enhanced=d.content?.find(b=>b.type==='text')?.text?.trim();
+    if(enhanced){
+      document.getElementById('prompt').value=enhanced;
+      document.getElementById('cc').textContent=enhanced.length+' 字元';
+      toast('✦ 優化完成');
+    }
+  }catch{toast('優化失敗，請確認 API Key');}
+  setPhase('idle');
+}
+
+async function generate(){
+  const p=document.getElementById('prompt').value.trim();
+  if(!p||S.phase!=='idle')return;
+  const sty=STYLES.find(s=>s.id===S.styleId);
+  const rat=RATIOS.find(r=>r.id===S.ratioId);
+  const seed=Math.floor(Math.random()*99999);
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(p+', '+sty.tag)}?width=${rat.w}&height=${rat.h}&nologo=true&seed=${seed}`;
+  setPhase('generating');
+  document.getElementById('lp').style.display='flex';
+  document.getElementById('ra').style.display='none';
+  try{
+    await new Promise((res,rej)=>{
+      const img=new Image();img.onload=res;img.onerror=rej;img.src=url;
+      setTimeout(rej,90000);
+    });
+    document.getElementById('rimg').src=url;
+    document.getElementById('rinfo').textContent=sty.label+' · '+rat.id;
+    document.getElementById('lp').style.display='none';
+    document.getElementById('ra').style.display='block';
+    S.curUrl=url;
+    hist.unshift({url,prompt:p,styleLabel:sty.label,ratio:rat.id,date:Date.now()});
+    if(hist.length>60)hist=hist.slice(0,60);
+    try{localStorage.setItem('im_hist',JSON.stringify(hist));}catch{}
+    updateCount();
+  }catch{
+    document.getElementById('lp').style.display='none';
+    toast('生成失敗，請重試');
+  }
+  setPhase('idle');
+}
+
+async function saveImg(){
+  if(!S.curUrl)return;
+  try{
+    const r=await fetch(S.curUrl);
+    const b=await r.blob();
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(b);
+    a.download='imagine_'+Date.now()+'.jpg';
+    document.body.appendChild(a);a.click();document.body.removeChild(a);
+    toast('✓ 已下載圖片');
+  }catch{
+    window.open(S.curUrl,'_blank');
+    toast('長按圖片 → 儲存至相片');
+  }
+}
+
+function renderGal(){
+  document.getElementById('gal-sub').textContent=hist.length+' 張圖片';
+  const el=document.getElementById('gal-content');
+  if(!hist.length){
+    el.innerHTML='<div class="es"><div style="font-size:48px;margin-bottom:12px;opacity:.4">🖼</div><div>尚無圖片</div><div style="font-size:12px;margin-top:6px">前往「生成」頁面創作</div></div>';
+    return;
+  }
+  el.innerHTML='<div class="gg">'+hist.map((e,i)=>
+    `<div class="gi" onclick="viewImg(${i})"><img src="${e.url}" loading="lazy" alt=""></div>`
+  ).join('')+'</div>';
+}
+
+function viewImg(i){
+  const e=hist[i];
+  S.curUrl=e.url;
+  document.getElementById('rimg').src=e.url;
+  document.getElementById('rinfo').textContent=e.styleLabel+' · '+e.ratio;
+  document.getElementById('ra').style.display='block';
+  document.getElementById('lp').style.display='none';
+  tab('gen');
+}
+
+function saveKey(v){
+  apiKey=v.trim();
+  try{localStorage.setItem('im_key',apiKey);}catch{}
+}
+function toggleKey(){
+  const inp=document.getElementById('key-inp');
+  const show=inp.classList.toggle('show');
+  document.getElementById('eye-btn').textContent=show?'🙈':'👁';
+}
+function clearHist(){
+  if(!confirm('確定清除所有歷史紀錄？'))return;
+  hist=[];
+  try{localStorage.removeItem('im_hist');}catch{}
+  updateCount();renderGal();toast('已清除');
+}
+function updateCount(){
+  document.getElementById('icount').textContent=hist.length+' 張';
+}
+
+function setPhase(p){
+  S.phase=p;
+  const b=document.getElementById('btn-gen');
+  const e=document.getElementById('btn-enh');
+  if(p==='generating'){
+    b.classList.add('loading');b.disabled=true;
+    document.getElementById('gen-icon').textContent='⟳';
+    document.getElementById('gen-txt').textContent='生成中，請稍候...';
+  } else if(p==='enhancing'){
+    e.disabled=true;
+    document.getElementById('enh-txt').textContent='優化中...';
+  } else {
+    b.classList.remove('loading');b.disabled=false;
+    document.getElementById('gen-icon').textContent='⬥';
+    document.getElementById('gen-txt').textContent='生成圖片';
+    e.disabled=false;
+    document.getElementById('enh-txt').textContent='AI 優化';
+  }
+}
+function toast(msg,dur=2800){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),dur);
+}
+</script>
+</body>
+</html>
